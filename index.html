@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emmca-Bateria-Acentuación</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e24;
+            color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4caf50;
+            margin-bottom: 10px;
+        }
+
+        .referencia {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #ffb74d;
+            margin-bottom: 30px;
+            background-color: #333340;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .contenedor-ejercicios {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .ejercicio-card {
+            background-color: #2a2a35;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .ejercicio-titulo {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #81c784;
+            margin: 0;
+        }
+
+        .ejercicio-imagen {
+            background-color: #ffffff;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .ejercicio-imagen img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .controles {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-start;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-play {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .btn-play.reproduciendo {
+            background-color: #f44336;
+        }
+
+        .btn-loop {
+            background-color: #555566;
+            color: #ccc;
+        }
+
+        .btn-loop.activo {
+            background-color: #2196f3;
+            color: white;
+            box-shadow: 0 0 8px rgba(33, 150, 243, 0.5);
+        }
+
+        .selector-velocidad {
+            display: flex;
+            gap: 8px;
+            background-color: #333340;
+            padding: 6px;
+            border-radius: 5px;
+            align-items: center;
+        }
+
+        .etiqueta-vel {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-right: 5px;
+            margin-left: 5px;
+        }
+
+        .btn-vel {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            background-color: transparent;
+            color: #ccc;
+            border: 1px solid #555566;
+            border-radius: 4px;
+        }
+
+        .btn-vel:hover {
+            background-color: #444455;
+        }
+
+        .btn-vel.activo {
+            background-color: #ff9800;
+            color: #1e1e24;
+            border-color: #ff9800;
+            box-shadow: 0 0 5px rgba(255, 152, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Bateria I : ACENTUACIÓN</h1>
+    <div class="referencia">
+        <strong>&gt; = Nota rítmica Acentuada</strong>
+    </div>
+
+    <div class="contenedor-ejercicios">
+        <script>
+            const contenedor = document.querySelector('.contenedor-ejercicios');
+            const reproductores = {}; 
+            const estadoLoop = {}; // Guardamos si el loop está activado o no en cada ejercicio
+
+            // Función para crear/actualizar el audio en memoria con Howler
+            function crearHowl(id, bpm) {
+                if (reproductores[id]) {
+                    reproductores[id].unload(); // Borramos el audio anterior de la memoria
+                }
+                
+                reproductores[id] = new Howl({
+                    src: [`audios/audio${id}_${bpm}.wav`],
+                    loop: estadoLoop[id],
+                    onend: function() {
+                        if (!this.loop()) {
+                            const boton = document.getElementById(`btn-play-${id}`);
+                            if(boton) {
+                                boton.innerHTML = "▶ Reproducir";
+                                boton.classList.remove('reproduciendo');
+                            }
+                        }
+                    }
+                });
+            }
+
+            for (let i = 1; i <= 10; i++) {
+                // Iniciamos todo apagado y a 60 BPM
+                estadoLoop[i] = false;
+                crearHowl(i, 60);
+
+                const tarjeta = `
+                <div class="ejercicio-card">
+                    <p class="ejercicio-titulo">Ejercicio ${i}</p>
+                    
+                    <div class="ejercicio-imagen">
+                        <img src="imagenes/ejercicio${i}.svg" alt="Partitura Ejercicio ${i}">
+                    </div>
+
+                    <div class="controles">
+                        <button id="btn-play-${i}" class="btn-play" onclick="togglePlay(${i}, this)">▶ Reproducir</button>
+                        <button class="btn-loop" onclick="toggleLoop(${i}, this)">🔁 Loop: OFF</button>
+                        
+                        <div class="selector-velocidad">
+                            <span class="etiqueta-vel">Tempo:</span>
+                            <button class="btn-vel activo" onclick="cambiarVelocidad(${i}, 60, this)">60 BPM</button>
+                            <button class="btn-vel" onclick="cambiarVelocidad(${i}, 80, this)">80 BPM</button>
+                            <button class="btn-vel" onclick="cambiarVelocidad(${i}, 100, this)">100 BPM</button>
+                        </div>
+                    </div>
+                </div>
+                `;
+                contenedor.innerHTML += tarjeta;
+            }
+        </script>
+    </div>
+
+    <script>
+        function togglePlay(id, boton) {
+            const sonido = reproductores[id];
+            
+            // Pausamos los demás
+            for (let i = 1; i <= 10; i++) {
+                if (i !== id && reproductores[i] && reproductores[i].playing()) {
+                    reproductores[i].pause();
+                    const otroBoton = document.getElementById(`btn-play-${i}`);
+                    if(otroBoton) {
+                        otroBoton.innerHTML = "▶ Reproducir";
+                        otroBoton.classList.remove('reproduciendo');
+                    }
+                }
+            }
+
+            if (sonido.playing()) {
+                sonido.pause();
+                boton.innerHTML = "▶ Reproducir";
+                boton.classList.remove('reproduciendo');
+            } else {
+                sonido.play();
+                boton.innerHTML = "⏸ Pausar";
+                boton.classList.add('reproduciendo');
+            }
+        }
+
+        function toggleLoop(id, boton) {
+            estadoLoop[id] = !estadoLoop[id]; // Invertimos el estado (de false a true, o viceversa)
+            reproductores[id].loop(estadoLoop[id]); // Se lo aplicamos al audio actual
+            
+            if (estadoLoop[id]) {
+                boton.innerHTML = "🔁 Loop: ON";
+                boton.classList.add('activo');
+            } else {
+                boton.innerHTML = "🔁 Loop: OFF";
+                boton.classList.remove('activo');
+            }
+        }
+
+        function cambiarVelocidad(id, bpm, botonPulsado) {
+            const sonidoActual = reproductores[id];
+            const estabaReproduciendo = sonidoActual && sonidoActual.playing();
+            
+            // Frenamos el que estaba sonando
+            if (estabaReproduciendo) {
+                sonidoActual.stop();
+            }
+
+            // Cambiamos los colores de los botones
+            const contenedorVel = botonPulsado.parentElement;
+            contenedorVel.querySelectorAll('.btn-vel').forEach(btn => btn.classList.remove('activo'));
+            botonPulsado.classList.add('activo');
+
+            // Cargamos el nuevo archivo con Howler
+            crearHowl(id, bpm);
+
+            // Si estaba sonando, le damos play al nuevo automáticamente
+            if (estabaReproduciendo) {
+                reproductores[id].play();
+            } else {
+                const botonPlay = document.getElementById(`btn-play-${id}`);
+                botonPlay.innerHTML = "▶ Reproducir";
+                botonPlay.classList.remove('reproduciendo');
+            }
+        }
+    </script>
+
+</body>
+</html>
